@@ -1,0 +1,56 @@
+{
+  "expo": {
+    "name": "customer manager",
+    "slug": "CustomerManager",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon-192x192.png",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#ffffff"
+    },
+    "platforms": ["android"],
+    "plugins": [
+      "@react-native-firebase/app",
+      "@react-native-firebase/auth",
+      "@react-native-google-signin/google-signin",
+
+      [ // For the camera to work on iOS, you need to add a description for the permission
+        "expo-image-picker",
+        {
+          "photosPermission": "The app accesses your photos to let you select a profile picture for customers.",
+          "cameraPermission": "The app accesses your camera to let you take a new profile picture for customers."
+        }
+      ]
+    ],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.customermanager"
+    },
+    "android": {
+      "googleServicesFile": "./config/google-services.json",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/icon-512x512.png",
+        "backgroundColor": "#e34126"
+      },
+      "edgeToEdgeEnabled": true,
+      "package": "com.customermanager",
+      "config": {
+        "googleMaps": {
+          "apiKey": "AIzaSyCfyCj8Y2vVl3i1g8zOib25RZSvv7I8cnw"
+        }
+      }
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "213f0ee8-3685-4ce0-8ce6-f108312d7b84"
+      }
+    }
+  }
+}
