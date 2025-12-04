@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "customer manager",
+    "name": "My Customer",
     "slug": "CustomerManager",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -40,7 +40,7 @@
       "package": "com.customermanager",
       "config": {
         "googleMaps": {
-          "apiKey": "AIzaSyCfyCj8Y2vVl3i1g8zOib25RZSvv7I8cnw"
+          "apiKey": "process.env.GOOGLE_MAPS_API_KEY"
         }
       }
     },

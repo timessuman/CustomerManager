@@ -1,4 +1,3 @@
-import React from 'react';
 import {
   View,
   Text,
@@ -10,7 +9,7 @@ import {
   Platform,
 } from 'react-native';
 import { useRoute, RouteProp } from '@react-navigation/native';
-import MapView, { Marker } from 'react-native-maps';
+import MapView, { Marker, PROVIDER_GOOGLE } from 'react-native-maps';
 import { MainNavigatorStackParamList } from '../navigation/MainNavigator';
 import { useTheme } from '../hooks/useTheme';
 
@@ -89,6 +88,7 @@ const CustomerDetailScreen = () => {
             <View style={styles.mapContainer}>
               <MapView
                 style={styles.map}
+                provider={PROVIDER_GOOGLE}
                 initialRegion={{
                   latitude: customer.location.latitude,
                   longitude: customer.location.longitude,

@@ -19,6 +19,7 @@ import { Customer } from '../types/customer';
 import { MainNavigatorStackParamList } from '../navigation/MainNavigator';
 import { useTheme } from '../hooks/useTheme';
 import { handleSignOut } from '../services/auth';
+import { useUser } from '../context/UserContext';
 
 type CustomerListNavigationProp = NativeStackNavigationProp<
   MainNavigatorStackParamList,
@@ -30,6 +31,7 @@ const CustomerListScreen = () => {
   const { colors, fonts } = useTheme();
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [loading, setLoading] = useState(true);
+  const { userProfile } = useUser();
 
   const handleImportContact = async () => {
     const { status } = await Contacts.requestPermissionsAsync();
@@ -99,14 +101,13 @@ const CustomerListScreen = () => {
     });
   }, [navigation, colors]);
 
-
   const fetchCustomers = useCallback(async () => {
     setLoading(true);
     try {
       const data = await getCustomers();
       setCustomers(data);
-    } catch (error) {
-      console.error(error);
+    } catch (error: any) {
+      Alert.alert('Error', error.message);
     } finally {
       setLoading(false);
     }
@@ -146,44 +147,56 @@ const CustomerListScreen = () => {
     navigation.navigate('AddCustomer', { customer: customer });
   };
 
-  const renderItem = ({ item }: { item: Customer }) => (
-    <TouchableOpacity
-      onPress={() => navigation.navigate('CustomerDetail', { customer: item })}
-    >
-      <View style={styles.itemContainer}>
-        <Image
-          source={{ uri: item.imageUrl || 'https://via.placeholder.com/50' }}
-          style={styles.avatar}
-        />
-        <View style={styles.infoContainer}>
-          <Text style={styles.name}>{item.name}</Text>
-          <Text style={styles.email}>{item.email}</Text>
+  const renderItem = ({ item }: { item: Customer }) => {
+    const canEdit =
+      userProfile?.role === 'Admin' || userProfile?.role === 'Editor';
+    const canDelete = userProfile?.role === 'Admin';
+
+    return (
+      <TouchableOpacity
+        onPress={() =>
+          navigation.navigate('CustomerDetail', { customer: item })
+        }
+      >
+        <View style={styles.itemContainer}>
+          <Image
+            source={{ uri: item.imageUrl || 'https://via.placeholder.com/50' }}
+            style={styles.avatar}
+          />
+          <View style={styles.infoContainer}>
+            <Text style={styles.name}>{item.name}</Text>
+            <Text style={styles.email}>{item.email}</Text>
+          </View>
+          <View style={styles.actionsContainer}>
+            {canEdit && (
+              <TouchableOpacity
+                onPress={(e) => {
+                  e.stopPropagation();
+                  handleEdit(item);
+                }}
+              >
+                <Text style={styles.actionText}>
+                  <Icon name="edit" size={18} />
+                </Text>
+              </TouchableOpacity>
+            )}
+            {canDelete && (
+              <TouchableOpacity
+                onPress={(e) => {
+                  e.stopPropagation();
+                  handleDelete(item.id);
+                }}
+              >
+                <Text style={[styles.actionText, styles.deleteText]}>
+                  <Icon name="trash" size={18} />
+                </Text>
+              </TouchableOpacity>
+            )}
+          </View>
         </View>
-        <View style={styles.actionsContainer}>
-          <TouchableOpacity
-            onPress={(e) => {
-              e.stopPropagation();
-              handleEdit(item);
-            }}
-          >
-            <Text style={styles.actionText}>
-              <Icon name='edit' size={18} />
-            </Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            onPress={(e) => {
-              e.stopPropagation();
-              handleDelete(item.id);
-            }}
-          >
-            <Text style={[styles.actionText, styles.deleteText]}>
-              <Icon name='trash' size={18} />
-            </Text>
-          </TouchableOpacity>
-        </View>
-      </View>
-    </TouchableOpacity>
-  );
+      </TouchableOpacity>
+    );
+  };
 
   const styles = StyleSheet.create({
     container: { flex: 1, backgroundColor: colors.background },
@@ -251,7 +264,5 @@ const CustomerListScreen = () => {
     </View>
   );
 };
-
-
 
 export default CustomerListScreen;

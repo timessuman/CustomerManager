@@ -1,11 +1,20 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { Ionicons } from '@expo/vector-icons';
 import { useAppTheme } from '../context/ThemeContext';
 import { useTheme } from '../hooks/useTheme';
+import { useUser } from '../context/UserContext';
+import { MainNavigatorStackParamList } from '../navigation/MainNavigator';
+
+type SettingsNavigationProp = NativeStackNavigationProp<MainNavigatorStackParamList, 'Settings'>;
 
 const SettingsScreen = () => {
   const { theme, setTheme } = useAppTheme();
-  const { colors } = useTheme(); // For styling the screen itself
+  const { colors } = useTheme();
+  const { userProfile } = useUser();
+  const navigation = useNavigation<SettingsNavigationProp>();
 
   const options: { key: 'light' | 'dark' | 'system'; label: string }[] = [
     { key: 'light', label: 'Light' },
@@ -41,6 +50,9 @@ const SettingsScreen = () => {
       fontSize: 18,
       color: colors.primary,
     },
+    section: {
+      marginTop: 30,
+    },
   });
 
   return (
@@ -56,6 +68,23 @@ const SettingsScreen = () => {
           {theme === opt.key && <Text style={styles.checkMark}>✓</Text>}
         </TouchableOpacity>
       ))}
+
+      {userProfile?.role === 'Admin' && (
+        <View style={styles.section}>
+          <Text style={styles.title}>Admin</Text>
+          <TouchableOpacity
+            style={styles.option}
+            onPress={() => navigation.navigate('Staff')}
+          >
+            <Text style={styles.optionText}>Staff Management</Text>
+            <Ionicons
+              name="chevron-forward"
+              size={24}
+              color={colors.subtleText}
+            />
+          </TouchableOpacity>
+        </View>
+      )}
     </View>
   );
 };

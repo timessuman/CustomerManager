@@ -1,4 +1,4 @@
-import { Theme } from "@react-navigation/native";
+import { Theme } from '@react-navigation/native';
 
 export interface AppTheme extends Theme {
   colors: Theme['colors'] & {
@@ -6,4 +6,4 @@ export interface AppTheme extends Theme {
     googleButton: string;
     error: string;
   };
-};
+}
